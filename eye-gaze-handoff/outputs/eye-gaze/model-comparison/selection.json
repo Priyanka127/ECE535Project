@@ -1,0 +1,12 @@
+{
+  "selected_model": {
+    "features": "combined",
+    "family": "rbf_ridge",
+    "parameter": 0.1,
+    "kernel_width": 2.0
+  },
+  "round1_validation_recording_accuracy": 0.45,
+  "round3_additional_correct_recordings": 27,
+  "round3_correct_only_with_selected_model": 31,
+  "round3_correct_only_with_original_model": 4
+}

@@ -1,0 +1,11 @@
+{
+  "recordings": 240,
+  "participants": 60,
+  "raw_samples": 5991866,
+  "raw_samples_missing_either_gaze_angle": 30191,
+  "window_seconds": 10.0,
+  "candidate_windows": 1920,
+  "retained_windows": 1917,
+  "excluded_windows": 3,
+  "manifest_sha256": "eccfbc8d7d72da0a6e2b5d27c1904277572e7c19be475dfa973ef118b8f4503b"
+}

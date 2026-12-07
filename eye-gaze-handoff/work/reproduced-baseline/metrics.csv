@@ -1,0 +1,7 @@
+level,model,n_test,n_participants,top1_accuracy,macro_f1
+window,uniform chance (expected),960,60,0.016666666666666666,
+window,training majority,960,60,0.016666666666666666,0.000546448087431694
+window,nearest centroid,960,60,0.06041666666666667,0.050554477556450636
+recording,uniform chance (expected),120,60,0.016666666666666666,
+recording,training majority,120,60,0.016666666666666666,0.000546448087431694
+recording,nearest centroid,120,60,0.06666666666666667,0.041838624338624335
