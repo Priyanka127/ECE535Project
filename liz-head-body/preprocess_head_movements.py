@@ -4,7 +4,7 @@
 Usage:
   python3 preprocess_head_movements.py \
     --input "/Users/lizfaulkner/Downloads/head movements dataset" \
-    --output-dir "/Users/lizfaulkner/Documents/Codex/2026-11-07/hp/outputs"
+    --output-dir "./outputs"
 
 The script retains every parseable sample. Duplicate timestamps are flagged and
 receive blank finite-difference movement values because speed is undefined when
