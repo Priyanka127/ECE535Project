@@ -30,7 +30,7 @@ Python for preprocessing and analysis.
 Unity for an optional visualization or mixed-reality demonstration.
 Version control and shared project storage for code, notes, and documentation.
 6. Team Members and Lead Responsibilities
-Use names in place of “Member 1–4.” Each person leads the assigned area and supports the other work as needed.
+Each person leads the assigned area and supports the other work as needed.
 Team member
 Lead role(s)
 Main responsibilities
