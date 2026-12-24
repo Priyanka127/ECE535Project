@@ -1,0 +1,386 @@
+\documentclass[acmtog,nonacm]{acmart}
+\settopmatter{printacmref=false}
+
+% Added for the System Design block diagram (Fig. 1)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+
+
+% change to \newcommand{\myparts}{} to turn it off
+\newcommand{\myparts}{}
+
+\begin{document}
+
+\title{Mixed Reality Privacy}
+
+
+\author{Elizabeth Faulkner}
+\email{ejfaulkner@umass.edu}
+\affiliation{\institution{University of Massachusetts Amherst}\city{Amherst}\state{MA}\country{USA}}
+
+\author{Priyanka Suresh}
+\email{priyankas@umass.edu}
+\affiliation{\institution{University of Massachusetts Amherst}\city{Amherst}\state{MA}\country{USA}}
+
+\author{Anaika Pathak}
+\email{anaikapathak@umass.edu}
+\affiliation{\institution{University of Massachusetts Amherst}\city{Amherst}\state{MA}\country{USA}}
+
+\author{Shashwat Singh}
+\email{shasingh@umass.edu}
+\affiliation{\institution{University of Massachusetts Amherst}\city{Amherst}\state{MA}\country{USA}}
+
+\begin{abstract}
+Mixed reality (MR) devices continuously collect sensor data to enable immersive and interactive experiences. Although these measurements are essential for device functionality, they may also expose identifying information without relying on conventional identifiers. This study investigates the privacy implications of four tracking modalities: head motion, full-body pose and movement, eye gaze, and hand gestures. Using publicly available datasets, we extract behavioral features and train machine learning models to identify participants across different tasks, actions, and recording sessions. Full-body identification achieved 100\% balanced accuracy on familiar actions and 44.4\% on unseen actions. Hand gesture identification decreased from 59.1\% to 23.1\% when evaluated on unfamiliar gestures. Eye-gaze identification achieved 29.2\% accuracy across recording sessions when aggregating eight 10-second windows, while cross-task head motion identification achieved up to 17.0\% accuracy. All four modalities performed above their respective random-guessing baselines. These findings demonstrate that behavioral tracking data presents a measurable privacy risk, including in body and hand recordings after spatial normalization. They also highlight the importance of realistic evaluation procedures when assessing privacy in mixed reality systems.
+\end{abstract}
+
+\keywords{mixed reality, privacy, behavioral biometrics, participant identification}
+\maketitle
+
+\section{Introduction}
+
+Mixed reality (MR) technology combines digital content with a user's physical environment, allowing users to interact with virtual objects while maintaining awareness of their surroundings. Applications of mixed reality include education, healthcare, industrial training, entertainment, and remote collaboration. To provide natural interactions, modern immersive devices rely on sensors that continuously capture information about a user's position, movements, eye gaze, and hand gestures.
+
+Unlike traditional computing devices, which primarily receive deliberate inputs through keyboards, touchscreens, and mice, mixed reality devices can capture detailed behavioral information throughout a user's experience. Although this information improves the responsiveness and usability of immersive applications, it also introduces privacy concerns. Tracking information can contain characteristics that distinguish one individual from another, even when explicit identifiers such as names, email addresses, and account information have been removed.
+
+Previous research has demonstrated that machine learning models can identify individuals using movement patterns and other behavioral characteristics collected in virtual reality environments~\cite{miller2020,jarin2025}. This creates a potential privacy risk because data collected for application functionality could subsequently be analyzed for purposes that users did not originally anticipate.
+
+A major challenge in evaluating this risk is determining whether identification models learn persistent characteristics of individuals or patterns associated with particular activities. A model trained and evaluated on similar movements may achieve high identification accuracy, but its performance may decrease when individuals perform unfamiliar activities. Understanding this distinction is important when estimating how behavioral identification could generalize beyond controlled experimental environments.
+
+The objective of this project is to investigate whether head motion, full-body pose and movement, eye gaze, and hand gestures can reveal participant identity. Using four publicly available datasets, we develop machine learning experiments that evaluate participant identification under different conditions. Rather than relying exclusively on repeated recordings of the same activity, we also investigate identification across unfamiliar movements, different tasks, and separate recording sessions.
+
+Our research addresses three primary questions:
+\begin{enumerate}
+    \item Can individual tracking modalities identify participants at rates exceeding random guessing?
+    \item How does identification performance change when models are evaluated on unfamiliar activities or separate recording sessions?
+    \item Does identifiable information persist in body and hand tracking data after spatial normalization?
+\end{enumerate}
+
+The results provide insight into the privacy implications of behavioral tracking and the limitations of treating sensor measurements as anonymous information. The project code is available at \url{https://github.com/Priyanka127/ECE535Project}.
+
+\section{Background}
+
+\subsection{Mixed Reality Sensor Data}
+
+Mixed reality systems depend on multiple sensing technologies to estimate a user's physical state and interactions. Cameras, inertial measurement units, depth sensors, and eye-tracking systems allow immersive devices to estimate movement and support interactive applications.
+
+Head tracking provides information about the position and orientation of a user's head. Full-body tracking represents a person's posture and movement through spatial coordinates associated with skeletal joints. Eye tracking measures gaze direction and eye movement, while hand tracking estimates the positions and movements of individual hand joints.
+
+Although these modalities serve different functional purposes, each produces a time series that can contain both activity-specific and individual-specific information. Two people performing the same gesture, for example, may differ in their movement speed, range of motion, coordination, and relative joint positions.
+
+\subsection{Behavioral Biometrics}
+
+Behavioral biometrics refers to the identification or authentication of individuals based on patterns in their behavior. Unlike traditional biometric systems that rely on relatively stable physical characteristics, such as fingerprints, behavioral biometric systems analyze how individuals perform activities. In immersive environments, behavioral characteristics may include head movement, posture, gesture execution, and eye movement. These patterns can be represented through statistical features describing displacement, velocity, acceleration, variability, and spatial relationships.
+
+Behavioral biometrics can support useful applications such as personalized interfaces and continuous authentication. However, the same techniques can introduce privacy risks when tracking information is collected or analyzed for identification without a user's knowledge.
+
+\subsection{Participant Identification and Privacy}
+
+In this project, participant identification is formulated as a supervised multiclass classification problem. A machine learning model learns relationships between extracted sensor features and participant labels using training recordings. The model is then evaluated on separate recordings to determine whether it can correctly recognize participants.
+
+For a dataset containing $N$ possible identities, uniform random guessing provides a reference accuracy of
+\begin{equation}
+    P_{\mathrm{chance}} = \frac{1}{N}.
+\end{equation}
+
+Identification performance above this baseline indicates that the measurements contain information that can distinguish participants within the evaluated population. The experiments assume a closed-set identification scenario in which the possible participants are already known to the model. Consequently, the results measure the ability to distinguish individuals within a defined group rather than the ability to discover the real-world identity of an unknown person.
+
+\subsection{Spatial Normalization and Generalization}
+
+Spatial normalization transforms tracking measurements into a more consistent coordinate representation. For example, skeletal coordinates can be centered around the pelvis or palm and scaled relative to a reference distance. These transformations reduce the influence of absolute position and overall body or hand size. However, they do not necessarily eliminate relative body proportions or differences in movement behavior. Identifying information may therefore remain even after normalization.
+
+Another important consideration is the separation of training and testing data. Evaluation using familiar movements measures identification under relatively consistent conditions, whereas evaluation using unfamiliar actions or separate sessions provides a stronger test of whether identifying characteristics persist across changing activities.
+
+\section{Literature Review}
+
+\subsection{User Identification Through Movement Tracking}
+
+Miller et al.~\cite{miller2020} investigated whether individuals could be identified through tracking data collected during ordinary virtual reality experiences. Their study involved 511 participants watching 360-degree videos. The researchers achieved approximately 95\% identification accuracy using less than five minutes of training data per participant. This study is particularly relevant because participants were not required to perform activities specifically designed for biometric identification. Its findings demonstrate that movement information collected during ordinary immersive experiences can contain substantial identifying information.
+
+\subsection{Behavioral Biometrics and Body Normalization}
+
+Liebers et al.~\cite{liebers2021} investigated behavioral biometrics in virtual reality using spatial movement data collected during task-based experiments. Their study demonstrated identification accuracy of up to 90\% across sessions recorded on different days. The researchers also examined the effect of modifying virtual body proportions. Their results showed that normalization could improve identification performance under certain experimental conditions, suggesting that removing differences in body dimensions does not necessarily remove behavioral characteristics.
+
+These findings motivated our investigation of full-body and hand tracking data after spatial normalization. By reducing the influence of absolute position and overall size, we examine whether relative pose and movement patterns continue to expose participant identity.
+
+\subsection{Identification Across Virtual Reality Applications}
+
+Jarin et al.~\cite{jarin2025} introduced BehaVR, a framework for investigating the privacy risks associated with sensor measurements collected by commercial virtual reality devices. Their research examined data collected from 20 virtual reality applications and considered different levels of access to sensor information. Machine learning models achieved identification accuracy as high as 100\% under some experimental configurations. The study demonstrates that identification risk depends not only on the availability of sensor measurements but also on the application context and the information accessible to an adversary. Our experiments investigate a related question by considering how identification performance changes when the activities represented in training data differ from those encountered during testing.
+
+\subsection{Multimodal Behavioral Analysis}
+
+Romero et al.~\cite{romero2026} introduced MURMR, a multimodal sensing framework that uses mixed reality headset measurements to analyze collaborative group behavior. Their research demonstrates that passively collected sensor information can reveal patterns in interpersonal interactions and changes in group behavior over time. Although the primary objective of MURMR is collaboration analysis rather than participant identification, it illustrates the broader potential of mixed reality measurements to reveal information beyond their original interaction functionality.
+
+\subsection{Research Datasets}
+
+The Roma Tre Head Movement Dataset is associated with research investigating head movement characteristics during augmented reality tasks~\cite{ferrarotti2024}. It enables the examination of identification across different cognitive activities. UTD-MHAD was developed for multimodal human action recognition and provides skeletal movement recordings across repeated physical actions~\cite{chen2015}. Its structure supports comparison between identification using familiar and unfamiliar actions.
+
+GazeBaseVR provides longitudinal eye-tracking recordings collected in virtual reality~\cite{lohr2023,gazebasevrv2}. Separate recording rounds enable evaluation of whether eye movement characteristics remain identifiable over time. The DHG-14/28 dataset provides three-dimensional hand skeleton recordings across multiple gestures and repetitions~\cite{desmedt2016,dhgkaggle}. This enables the investigation of identifying characteristics across both repeated and unfamiliar gestures.
+
+\subsection{Research Focus}
+
+Existing literature establishes that immersive sensor measurements can contain identifying information. However, identification accuracy depends on the sensor modality, participant population, available features, and evaluation procedure. Our project brings together four separate dataset-based experiments to examine how these factors influence measured privacy risk. Because the datasets contain different participant populations and recording conditions, we do not treat their identification accuracies as a direct ranking of sensor modalities. Instead, we compare performance against the corresponding chance baselines and examine how changes in evaluation conditions affect identifiability.
+
+{\myparts
+\section{System Design}
+\label{sec:system_design}
+
+\subsection{Overview}
+
+The goal of our system is to determine whether tracking data still contains enough information to identify participants after accounting for differences in their activities, positions, and overall body or hand size. We consider a scenario in which an observer has access to de-identified tracking recordings and labeled recordings from a known group of participants. This follows the closed-set identification setting described in the Background section. Previous research has shown that this type of identification is a realistic privacy concern in virtual reality environments~\cite{miller2020,jarin2025}.
+
+Our system follows the same six-block pipeline for each of the four tracking modalities: head motion, full-body movement, eye gaze, and hand gestures. Figure~\ref{fig:system_overview} shows the overall structure of the system. Blocks 2 through 5 are implemented separately for each dataset because the datasets contain different participants, sensors, and recording conditions. The final block brings the results together and compares each experiment against its own chance baseline.
+
+\begin{figure*}[t]
+\centering
+\myparts
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=6mm,
+  block/.style={draw, rounded corners=2pt, thick, align=center, minimum height=27mm,
+                text width=24mm, font=\footnotesize, fill=blue!6,
+                execute at begin node={\hyphenpenalty=10000 \exhyphenpenalty=10000 }},
+  note/.style={align=center, text width=25mm, font=\scriptsize\itshape,
+               execute at begin node={\hyphenpenalty=10000 \exhyphenpenalty=10000 }},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+\node[block] (b1) {\textbf{1. Data selection}\\[1mm]{\scriptsize head: Roma Tre\\ body: UTD-MHAD\\ gaze: GazeBaseVR\\ hand: DHG-14/28}};
+\node[block, right=of b1] (b2) {\textbf{2. Cleaning and\\ normalization}\\[1mm]{\scriptsize validity checks\\ anatomical centering\\ reference-length scaling}};
+\node[block, right=of b2] (b3) {\textbf{3. Segmentation\\ and features}\\[1mm]{\scriptsize windows or recordings\\ pose and motion features}};
+\node[block, right=of b3] (b4) {\textbf{4. Identification\\ model}\\[1mm]{\scriptsize train on labeled recordings\\ predict participant identity}};
+\node[block, right=of b4] (b5) {\textbf{5. Held-out evaluation}\\[1mm]{\scriptsize split by task, trial, action, gesture, or round\\ compare with $1/N$ chance}};
+\node[block, right=of b5] (b6) {\textbf{6. Integration\\ and comparison}\\[1mm]{\scriptsize summarize accuracy, macro-F1, and chance baseline}};
+\foreach \a/\b in {b1/b2,b2/b3,b3/b4,b4/b5,b5/b6} \draw[arr] (\a) -- (\b);
+\node[note, below=6mm of b1] {labeled recordings};
+\node[note, below=6mm of b2] {normalized coordinates and gaze angles};
+\node[note, below=6mm of b3] {fixed-length feature vectors};
+\node[note, below=6mm of b4] {predicted identity};
+\node[note, below=6mm of b5] {performance against chance};
+\node[note, below=6mm of b6] {one result per modality};
+\node[draw, dashed, rounded corners=4pt, inner sep=3mm, fit=(b2)(b5), label={[font=\scriptsize]above:run separately for each modality}] {};
+\end{tikzpicture}}
+\caption{{\myparts Overview of the participant identification pipeline. Blocks 2 through 5 are run separately for each modality, and Block 6 combines the results without pooling participants across datasets.}}
+\label{fig:system_overview}
+\end{figure*}
+
+\subsection{Data Selection}
+
+To investigate whether tracking data reveals participant identity, we needed datasets containing labeled recordings of the same individuals across different activities or recording sessions. Since no single dataset we used contained all four tracking modalities, we selected a separate public dataset for each experiment.
+
+The Roma Tre dataset provided head movement recordings from two cognitive tasks~\cite{ferrarotti2024}. UTD-MHAD provided full-body skeleton recordings across repeated trials and different actions~\cite{chen2015}. GazeBaseVR allowed us to examine eye movement across separate recording rounds~\cite{lohr2023,gazebasevrv2}, while DHG-14/28 provided hand skeleton recordings across repetitions and gestures~\cite{desmedt2016,dhgkaggle}.
+
+Each dataset allowed us to test a different aspect of identification. However, the datasets also differed in participant count and recording conditions, which we account for when comparing the results in 4.6.
+
+\subsection{Cleaning and Spatial Normalization}
+
+Raw tracking coordinates contain information about both how a person moves and where they are positioned relative to the sensor. Differences in overall body or hand size may also help a model identify participants without learning much about their movement patterns. We therefore cleaned and normalized the data before extracting features.
+
+For full-body tracking, we centered each skeleton at the pelvis and scaled the joint coordinates using the distance between the pelvis and the center of the shoulders. For hand tracking, we centered the coordinates at the palm and scaled them using the wrist-to-palm distance. These transformations remove differences in absolute position and overall size while preserving relative joint positions and movement patterns.
+
+For head motion, we primarily used features that describe movement independently of absolute position. We also tested a separate feature set that included absolute head position to examine whether location provided additional identifying information. For eye gaze, we used horizontal and vertical gaze angles directly.
+
+We also excluded recordings or windows that contained invalid coordinates, too few samples, or insufficient recording duration. Although normalization reduces the influence of position and overall size, it does not remove differences in relative body proportions. This distinction is important because previous research has shown that changing body proportions can affect identification accuracy~\cite{liebers2021}.
+
+\subsection{Segmentation and Feature Extraction}
+
+The recordings differed in length and structure, so we used different observation units for continuous tracking streams and discrete actions. Head motion and eye gaze recordings were divided into fixed-length, non-overlapping windows. Full-body actions and hand gestures were analyzed as complete recordings.
+
+For each observation, we extracted statistical features describing position, displacement, speed, acceleration, and variability, depending on the modality. We also grouped features into smaller sets to examine which types of information contributed most to identification.
+
+Head motion features described movement along each spatial axis, including displacement and variations in speed and acceleration. Full-body features captured joint positions and movement, with separate feature sets for head movement relative to the pelvis and for movement alone. Eye-gaze features described the distribution of gaze points and eye movement speed. An extended feature set also captured movement patterns over different time intervals, including rapid gaze shifts. Hand features described joint positions relative to the palm and movement between frames, with additional feature sets focused on movement, fingertips, and palm motion.
+
+This approach allowed us to examine whether identification depended on a particular type of feature or whether identifying information remained across multiple feature sets.
+
+\subsection{Identification Model}
+
+We formulated participant identification as a supervised multiclass classification problem. Each model was trained on labeled recordings from a fixed group of participants and then evaluated on separate recordings from those same individuals.
+
+We used random forest classifiers for head motion, full-body movement, and hand gestures. For eye gaze, we compared a nearest-average-profile baseline with a kernel ridge classifier. We chose these relatively simple models because the datasets contained a limited number of recordings per participant and our goal was to examine how much identifying information the extracted features contained.
+
+For experiments that produced predictions from individual windows, we also examined identification using multiple windows from the same recording. In the eye-gaze experiment, we combined the prediction scores from eight windows to produce a recording-level prediction.
+
+\subsection{Held-Out Evaluation Protocol}
+
+A model may perform well when tested on repetitions of an activity it has already seen, but this does not necessarily mean it can recognize the same person during a different activity. We therefore designed our evaluation splits around the types of variation available in each dataset.
+
+For head motion, we trained on one cognitive task and tested on the other, then reversed the training and testing tasks. For full-body movement and hand gestures, we first tested on held-out trials or repetitions of familiar activities. We then tested on actions or gestures that were not included in training. For eye gaze, we trained on one recording round and tested on a separate round.
+
+We kept all windows from the same recording on the same side of the training and testing split. This prevented the model from being evaluated on windows from a recording it had already encountered during training. All participants appeared in both the training and testing sets, maintaining the closed-set identification setting.
+
+We compared each model's performance against the random-guessing baseline for its dataset. We also reported balanced accuracy or macro-F1 where applicable to account for differences in performance across participants.
+
+\subsection{Integration and Comparison}
+
+Since the four experiments used different participant populations, sensors, and observation units, their raw identification accuracies cannot be directly compared. For example, identifying one person among eight participants has a different chance baseline from identifying one person among 60.
+
+To summarize the experiments consistently, we recorded the number of participants, prediction unit, chance baseline, accuracy, and macro-F1 for each experiment. We then plotted the results alongside their respective chance baselines and distinguished between familiar and unfamiliar evaluation conditions.
+
+Our main goal was to examine how identification performance changed within each modality rather than to rank the four modalities against one another. This allowed us to investigate whether identifying information persisted across different tasks, actions, gestures, and recording sessions.
+
+\subsection{Design Trade-offs}
+
+Our design involved several trade-offs. First, normalizing body and hand coordinates removed differences in absolute position and overall size, but relative proportions remained. As a result, some identification may be based on physical characteristics rather than movement alone.
+
+Second, short windows provide a more limited view of a participant's behavior than complete recordings. While they represent shorter periods of observation, they may contain less identifying information.
+
+Third, testing on unfamiliar activities provides a more realistic assessment of how well identification generalizes, even though it may result in lower accuracy than testing on repeated activities.
+
+Finally, using separate datasets allowed us to design each experiment around its available tracking data. However, it prevented us from examining whether combining multiple tracking modalities from the same participants would increase identification accuracy.
+}
+
+\section{Implementation}
+
+In total, we used four pre-recorded different datasets that were publicly available to conduct three Python analyses. We chose separate datasets because each provided multiple labeled recordings suited to all the different tracking signals we wanted to study: head motion across tasks, full-body motion across trial and actions, eye gaze across recording rounds, and hand motion across repetitions and gestures. Together, these analyses let us examine whether tracking data can reveal someone who participates in a research experiments' identity and specifically which features carry the most identifying information within each experiment.
+
+For head motion we picked the Roma Tre Head Movement Dataset~\cite{ferrarotti2024}, UTD-MHAD~\cite{chen2015} for its repeated full-body actions, GazeBaseVR~\cite{lohr2023,gazebasevrv2} for its repeated eye-gaze recording rounds, and DHG-14/28~\cite{desmedt2016,dhgkaggle} for its repeated hand gestures. Together, these datasets let us test how consistently tracking data reveals identity when the task, movement, or recording round changes.
+
+Each of our analyses followed a similar process, find a dataset, clean and pre-process it, implement a basic user identification experiment, and generate accuracy metrics and graphs. Across the three implementations (head motion and body movement were analyzed within by same model), we each used Python and NumPy to process tracking data and compute features. The head, full-body, and hand analyses used scikit-learn to train random forests. The gaze analysis used NumPy to implement and compare its classifiers. Each analysis trained on labeled examples from a fixed set of participants and evaluated its predictions on held-out recordings. Other factors such as pre-processing, feature extraction, and test splits varied with the signal and the structure of each dataset.
+
+\subsection{Head motion}
+
+For the head motion analysis as mentioned, we used the Roma Tre Head Movement Dataset. During pre-processing 20 participants from Session 3 who each had a recording for a specific task regarding a cognitive inference task and a mental arithmetic task. The Python pre-processing script parsed the timestamps and three-dimensional head coordinates and skipped malformed or repeated data. The velocity was calculated using the actual time between samples and the acceleration was calculated using the time between velocity midpoints. In the analysis notebook, the first 100 seconds of each recording were made into 20 non overlapping five second windows. A window needed at least 200 usable position samples spanning at least 4.8 seconds and each window computed 18 features. The five-second windows gave the model a consistent amount of time to observe each participant's movement. The minimum sample count and time span requirements ensured that each window contained enough data across nearly the full interval. On each of the three axes the standard deviation, inter quartile range, range, and displacement from the first to the last sample were calculated. The median, 90th percentile, and inter quartile range of both speed and acceleration magnitude were also calculated. Each of these features were combined with the participant labels to train a 300-tree random forest to predict one identity per window.
+
+In the main experiment, the model train on 400 cognitive inference task windows and tested on 400 mental arithmetic task windows from separate recordings of the same 20 participants. The training and testing tasks were then reversed to check whether the result depended on the direction of the split. The mean absolute head position was added on each axis to test whether location provided additional identity information. The data was split by task before training so that windows from the same recording stayed on the same side of the split. This was so we could test whether the model could actually learn patterns from one task that still helped it recognize the same participants during another task. As mentioned, each prediction was made for a single five-second window, so accuracy was measured as the percentage of test windows assigned to the correct participant. With 20 possible identities, uniform random guessing gave a 5\% baseline. The 5\% baseline is the accuracy you’d expect if you guessed the participant’s identity at random for each five-second window. There were 20 possible participants and one correct answer, so a uniform random guess had a 1 in 20 chance of being right.
+
+\subsection{Full-body pose and movement}
+
+For the full-body motion analysis, we used 861 Kinect skeleton recordings from the UTD-MHAD dataset, covering eight participants and 27 actions. A Kinect skeleton is a real-time 3D pose estimate returned as a set of tracked joints (not bones) from depth and infrared data. Each recording contained 3-D coordinates for 20 joints across a sequence of frames. Each recording should have the expected format, contain at least 10 frames, and valid joint coordinates. Each skeleton was centered at the pelvis and scaled by the median distance from the pelvis to the center of the shoulders. This ensured that the model could not differentiate by the overall body size but also kept relative body proportions. The researchers in, Understanding user identification in virtual reality through behavioral biometrics and the effect of body normalization, found that changing virtual body proportions affected how accurately users could be identified. This motivated us to test whether the skeleton data still carried enough information to identify participants after removing differences in overall body size [3].
+
+Each recording was then summarized using pose and movement features. The pose features described where each joint was positioned and how much that position varied throughout the recording. The movement features described how far each joint moved between frames and how much that movement varied. We then trained a 300-tree random forest on each of the three feature sets: head position and movement relative to the pelvis, full-body pose and movement, and full-body pose movement alone. The first test used trials 1-3 for training and trial 4 for testing. This measured how well the model could recognize participants in a different recording of an action it had already seen. The second test used actions 1-21 for training and actions 22-28 for testing to see how well identification was in unfamiliar actions. It was important to test on unfamiliar actions to ensure the model was not simply learning identifying behavior. It is also important to note that both tests used the same eight participants. Here, the chance baseline was 12.5\%.
+
+\subsection{Eye gaze}
+
+The eye-gaze analysis used GazeBase VR recordings from 60 participants who completed the same random saccade (rapid, simultaneous jumps of both eyes from one point of focus to another) task in two recording rounds. During this task, participants shifted their gaze to targets as they appeared in different locations. Each participant had two recordings in Round 1 and two in Round 3, for a total of 240 recordings. Using the same task in both rounds let us test whether gaze could identify the same people across separate recording sessions.
+
+In Python, the timestamps and horizontal and vertical gaze angles were used to describe how each participant's eyes moved. It divided the first 80 seconds of each recording into eight non overlapping ten-second windows. The baseline model used 12 features that captured the distribution of gaze points and the speed of eye movements. It identified participants by comparing each test window to their average feature profiles from the training data. The second model, a kernel ridge classifier, used 111 features that captured additional eye movement patterns across different time intervals, including rapid shifts in gaze. Both models were trained on Round 1 and tested on Round 3. The scores from individual windows were then combined to predict the participant's identity for each recording. With 60 possible participants, the chance baseline here was about 1.7\%.
+
+\subsection{Hand Gestures}
+
+The hand gesture analysis used 2,800 recordings from the DHG-14/28 dataset. The dataset was of 20 participants performing 14 different gestures in two finger configurations, with five repetitions of each combination. Each recording captured the 3-D positions of 22 hand joints. During pre-processing, each frame was centered around the palm, and the joint coordinates were normalized using the median distance between the wrist and palm throughout the recording. Similarly to the body-movement, this allowed hand movements and poses to be compared without differences in hand position or size affecting the results.
+
+The main feature set captured the position of each joint relative to the palm and how each joint moved between frames. Since the palm was used as the reference point, it was excluded, it resulted in a total of 357 features across 21 joints. Additional feature sets were tested using only movement, fingertip positions, and palm movement to determine how much each contributed to participant identification. A random forest classifier consisting of 300 trees was used to predict the identity of each participant based on a complete recording.
+
+The first test trained the model on repetitions 1-4 and tested it on repetition 5 to determine whether the model could identify participants performing gestures it had previously seen. The second test trained the model on gestures 1-10 and tested it on gestures 11-14 to determine whether the model could still identify participants performing unfamiliar gestures. Again, since both tests included the same 20 participants, the chance baseline was 5\%.
+
+\section{Integration and Comparison}
+
+Finally, we integrated each analysis using a Python script to compare each result and determine whether privacy is protected in datasets. When executed, the script loads the saved results from the head, body, and hand experiments and reruns the eye-gaze model comparison using a previously generated feature table. Then it displays a summary of the number of participants, the prediction method, the chance baseline, the identification precision, and the macro-F1 score. The macro-F1 score measures how well the model identifies each participant, and every participant counted equally. This allows for a comparison of model performance against chance while distinguishing between predictions based on short time windows and entire recordings.
+
+We the used a different plotting script, Matplotlib, to turn the results into a graph. One shows results from familiar actions or gestures and from the same gaze task across recording rounds. The other shows results from different head-motion tasks, unseen body actions, and unseen hand gestures. Each bar is shown alongside its own chance baseline because the experiments involved different numbers of participants. Together, the table and figure helped us examine whether each signal still carried identifying information when the recording session, task, or movement changed.
+
+\section{Evaluation}
+
+All of our models are able to identify the patients better than random guessing. However, this was heavily impacted by whether the movement was familiar or unfamiliar movement. To summarize the results:
+
+Summary of Results
+
+Full-body pose and movement (UTD-MHAD, 8 people): Random guessing would get 12.5 percent right. On a new trial of a familiar action, the model got 100.0 percent right. When tested on completely new, unseen actions, it dropped to 44.4 percent macro-F1, which is 3.5 times better than guessing.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{utd_mhad_body_eval.png}
+\caption{Balanced participant identification accuracy on UTD-MHAD (8 participants, 12.5\% chance baseline) across separate-trial (familiar action) and different-action (unseen action) test splits.}
+\label{fig:utd_mhad_body_eval}
+\end{figure}
+
+Hand gestures (DHG-14/28, 20 people): Random guessing would get 5.0 percent right. On a new repetition of a familiar gesture, the model got 59.1 percent right. On completely new, unseen gestures, it dropped to 23.1 percent, still more than 4.6 times better than guessing.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{dhg_hand_gestures_rep5.png}
+\caption{Recording-level identification accuracy on DHG-14/28 held-out repetition 5 (2,240 train / 560 test recordings, 5\% chance baseline) across individual hand feature sets.}
+\label{fig:dhg_hand_gestures_rep5}
+\end{figure}
+
+Eye gaze (GazeBaseVR, 60 people): Random guessing would get 1.7 percent right. On a single 10-second window from a different recording session, the model got 20.1 percent right. When combining all eight windows from a full recording, accuracy jumped to 29.2 percent (about 17.5 times better than guessing).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{gazebasevr_round3_eval.png}
+\caption{Top-1 eye-gaze identification accuracy on Round 3 GazeBaseVR recordings comparing the original centroid baseline against the selected model at the 10-second window and full-recording levels.}
+\label{fig:gazebasevr_round3_eval}
+\end{figure}
+
+Head motion (Roma Tre, 20 people): Random guessing would get 5.0 percent right. When trained on one task and tested on a different task (Stroop Color-Word Task vs. Mental Arithmetic) using 5-second windows, it got 13.8 percent in one direction and 17.0 percent in the other (roughly 3 times better than guessing).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{head_motion_cross_task.png}
+\caption{Cross-task participant identification accuracy on the Roma Tre Head Movement Dataset (20 participants, 5\% chance baseline), comparing motion-only features against adding absolute head position.}
+\label{fig:head_motion_cross_task}
+\end{figure}
+
+The combined results show the models performed well especially with known movements. Moreover, the model did much better than plain guessing. To further prove this, we included the Marco-F1 value in the results. Due to space, we did not include it in the diagram.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{combined_modality_comparison.png}
+\caption{Identification accuracy across all four tracking modalities compared against chance baselines.}
+\label{fig:combined_comparison}
+\end{figure}
+
+Here is the table including the Macro-F1 value.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{macro_f1_summary_table.png}
+\caption{Cross-modality summary table comparing participant counts, chance baselines, identification accuracy, and macro-F1 scores across all four mixed-reality tracking datasets.}
+\label{fig:macro_f1_summary_table}
+\end{figure}
+
+\section{Conclusion}
+
+Our core finding is that estimated privacy risk depends heavily on the evaluation split and recording duration. Models performed much better on held-out trials or repetitions of familiar movements (100.0\% balanced accuracy for full-body pose and movement; 59.1\% accuracy for hand gestures) than on unseen actions, gestures, or cross-task recordings (44.4\% balanced accuracy / macro-F1 for full-body; 23.1\% for hand gestures; 13.8\% and 17.0\% for head motion). In the longitudinal eye-gaze experiment, aggregating eight 10-second windows raised Round 1 to Round 3 accuracy from 20.1\% to 29.2\% against a 1.7\% chance baseline, showing that longer exposure compounds identifiability even across separate sessions.
+
+\section{Discussion}
+
+\subsection{Privacy Implications and Evaluation Design}
+
+Our results highlight two practical lessons for mixed-reality privacy benchmarks. First, testing identification only on repeated trials of the same task or action risks overstating how easily a model generalizes to everyday use, whereas unseen-action and cross-task splits provide a more conservative view of persistent behavioral traits. Second, simple body- or hand-size normalization does not eliminate identifiability: even after centering full-body skeletons at the pelvis and scaling by torso length, and centering hands at the palm and scaling by wrist-to-palm distance, relative proportions and movement dynamics still exposed participants well above chance. For system designers, this suggests that treating raw pose, gaze, or gesture streams as anonymous telemetry is insufficient, so privacy protections such as reduced sampling rates, temporal windowing limits, or on-device feature abstraction are likely necessary.
+
+\subsection{Limitations and Future Work}
+
+Several limitations affect how broadly these findings apply to deployed mixed-reality headsets:
+\begin{itemize}
+    \item \textbf{Separate datasets and participant pools:} Each modality used a different public dataset with different participant counts (8 to 60 people), sensors, and recording protocols. Because we could not evaluate all four signals on the same cohort simultaneously, we could not test how fusing head, body, gaze, and hand data together would amplify identification risk.
+    \item \textbf{Dataset scale and lab conditions:} Public research datasets are typically smaller and more controlled than real-world mixed-reality populations. Identification accuracy would likely decrease as the candidate pool grows into thousands of users, though longitudinal aggregation and multi-modal fusion could offset part of that drop.
+    \item \textbf{Model and feature scope:} Our experiments used lightweight classical classifiers (random forests and centroid/kernel ridge baselines) on handcrafted summary features. More expressive sequence models (such as temporal neural networks) might extract stronger cross-task signatures, especially from head motion and unseen gestures.
+\end{itemize}
+
+Future work should evaluate privacy risks on synchronized, multi-modal mixed-reality datasets collected across multiple sessions and everyday tasks, and measure how well specific defenses, such as adding calibrated noise, downsampling, or removing absolute spatial coordinates, reduce identification accuracy while preserving usability.
+
+\begin{thebibliography}{6}
+
+\bibitem{romero2026}
+D. Romero, Y. Chandio, F. Anwar, and S. Elmalaki. 2026. MURMR: A multimodal sensing framework for automated group behavior analysis in mixed reality. arXiv:2507.11797v3. \url{https://doi.org/10.48550/arXiv.2507.11797}
+
+\bibitem{jarin2025}
+I. Jarin, Y. Duan, R. Trimananda, H. Cui, S. Elmalaki, and A. Markopoulou. 2025. BehaVR: User identification based on VR sensor data. \emph{Proceedings on Privacy Enhancing Technologies} 2025, 1, 399--419. \url{https://doi.org/10.56553/popets-2025-0022}
+
+\bibitem{liebers2021}
+J. Liebers et al. 2021. Understanding user identification in virtual reality through behavioral biometrics and the effect of body normalization. In \emph{Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems}, Article 517. \url{https://doi.org/10.1145/3411764.3445528}
+
+\bibitem{miller2020}
+M. R. Miller, F. Herrera, H. Jun, J. A. Landay, and J. N. Bailenson. 2020. Personal identifiability of user tracking data during observation of 360-degree VR video. \emph{Scientific Reports} 10, Article 17404. \url{https://doi.org/10.1038/s41598-020-74486-y}
+
+\bibitem{ferrarotti2024}
+A. Ferrarotti, S. Baldoni, M. Carli, and F. Battisti. 2024. Stress assessment for augmented reality applications based on head movement features. \emph{IEEE Transactions on Visualization and Computer Graphics} 30, 10, 6970--6983. \url{https://doi.org/10.1109/TVCG.2024.3385637}
+
+\bibitem{chen2015}
+C. Chen, R. Jafari, and N. Kehtarnavaz. 2015. UTD-MHAD: A multimodal dataset for human action recognition utilizing a depth camera and a wearable inertial sensor. In \emph{2015 IEEE International Conference on Image Processing}, 168--172. \url{https://doi.org/10.1109/ICIP.2015.7350781}
+
+\bibitem{lohr2023}
+D. Lohr, S. Aziz, L. Friedman, and O. V. Komogortsev. 2023. GazeBaseVR, a large-scale, longitudinal, binocular eye-tracking dataset collected in virtual reality. \emph{Scientific Data} 10, Article 177. \url{https://doi.org/10.1038/s41597-023-02075-5}
+
+\bibitem{gazebasevrv2}
+D. Lohr, S. Aziz, L. Friedman, and O. V. Komogortsev. 2023. \emph{GazeBaseVR Data Repository}, Version 2. Figshare. \url{https://doi.org/10.6084/m9.figshare.21308391.v2}
+
+\bibitem{desmedt2016}
+Q. De Smedt, H. Wannous, and J.-P. Vandeborre. 2016. Skeleton-Based Dynamic Hand Gesture Recognition. In \emph{2016 IEEE Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)}, 1206--1214. \url{https://doi.org/10.1109/CVPRW.2016.153}
+
+\bibitem{dhgkaggle}
+Team15. n.d. \emph{DHG Dataset}. Kaggle. \url{https://www.kaggle.com/datasets/team15/dhg-dataset}
+
+\end{thebibliography}
+
+\end{document}
